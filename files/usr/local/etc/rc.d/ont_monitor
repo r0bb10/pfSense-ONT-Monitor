@@ -1,0 +1,24 @@
+#!/bin/sh
+
+# PROVIDE: ont_monitor
+# REQUIRE: NETWORKING
+# KEYWORD: shutdown
+
+# shellcheck disable=SC1091,SC2034 # rc.subr consumes the service variables.
+. /etc/rc.subr
+
+name=ont_monitor
+rcvar=ont_monitor_enable
+load_rc_config "$name"
+: "${ont_monitor_enable:=YES}"
+
+command=/usr/sbin/daemon
+pidfile=/var/run/ont-monitor/daemon.pid
+command_args="-cfr -R 5 -P ${pidfile} /usr/local/bin/php -f /usr/local/pkg/ont-monitor-worker.php"
+start_precmd=ont_monitor_prepare
+
+ont_monitor_prepare() {
+	install -d -m 0755 -o root -g wheel /var/run/ont-monitor
+}
+
+run_rc_command "$1"

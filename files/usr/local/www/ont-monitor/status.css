@@ -1,0 +1,227 @@
+.ont-activation {
+	--stage-size: 3.5rem;
+	--arrow-gap: .85rem;
+	--arrow-length: 8px;
+	--stage-inactive: #65707c;
+	--stage-confirmed: #287044;
+	--stage-pending: #945900;
+	--stage-emergency: #ac303c;
+}
+
+.ont-activation-stages {
+	display: grid;
+	grid-template-columns: repeat(7, minmax(0, 1fr));
+	list-style: none;
+	margin: 0;
+	padding: 1.25rem 0 .75rem;
+}
+
+.ont-activation-stage {
+	--stage-color: var(--stage-inactive);
+	--link-color: var(--stage-inactive);
+	position: relative;
+	text-align: center;
+}
+
+.ont-activation-stage:nth-child(-n+5)::before,
+.ont-activation-stage:nth-child(-n+5)::after {
+	content: "";
+	position: absolute;
+	inset-block-start: calc(var(--stage-size) / 2);
+	transform: translateY(-50%);
+}
+
+.ont-activation-stage:nth-child(-n+5)::before {
+	inset-inline-start: calc(150% - var(--stage-size) / 2 - var(--arrow-gap) - var(--arrow-length));
+	border-inline-start: var(--arrow-length) solid var(--link-color);
+	border-block: 5px solid transparent;
+}
+
+.ont-activation-stage:nth-child(-n+5)::after {
+	inset-inline-start: 50%;
+	width: calc(100% - var(--stage-size) / 2 - var(--arrow-gap) - var(--arrow-length));
+	border-block-start: 3px solid var(--link-color);
+}
+
+.ont-activation-stage.is-confirmed {
+	--stage-color: var(--stage-confirmed);
+}
+
+.ont-activation-stage.is-pending {
+	--stage-color: var(--stage-pending);
+}
+
+.ont-activation-stage.is-emergency {
+	--stage-color: var(--stage-emergency);
+}
+
+.ont-activation-stage.link-confirmed {
+	--link-color: var(--stage-confirmed);
+}
+
+.ont-activation-stage.link-pending {
+	--link-color: var(--stage-pending);
+}
+
+.ont-activation-circle {
+	position: relative;
+	z-index: 1;
+	display: grid;
+	place-items: center;
+	width: var(--stage-size);
+	height: var(--stage-size);
+	margin-inline: auto;
+	border-radius: 50%;
+	background: var(--stage-color);
+	color: #fff;
+	font-weight: 600;
+}
+
+.ont-activation-stage[aria-current] .ont-activation-circle {
+	outline: 2px solid var(--stage-color);
+	outline-offset: 3px;
+}
+
+.ont-activation-name {
+	display: block;
+	margin: .75rem .25rem 0;
+	font-weight: 600;
+}
+
+.ont-activation-los {
+	font-weight: 600;
+}
+
+.ont-activation-name .ont-activation-los::before {
+	content: " · ";
+}
+
+.ont-laser .ont-laser-body {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 1.15rem 2.5rem;
+	padding: 1rem 1.5rem;
+}
+
+/* Bootstrap's panel-body clearfix would otherwise occupy grid cells. */
+.ont-laser-body::before,
+.ont-laser-body::after {
+	content: none;
+}
+
+.ont-laser-reading,
+.ont-laser-labels {
+	display: flex;
+	justify-content: space-between;
+	gap: .5rem;
+}
+
+.ont-laser-value {
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.ont-laser-scale {
+	direction: ltr;
+}
+
+.ont-laser-track {
+	--track-color: #767676;
+	--reference-color: #34875d;
+	position: relative;
+	height: 2px;
+	margin-block: .85em .55em;
+	background: var(--track-color);
+}
+
+.ont-laser-band,
+.ont-laser-tick {
+	position: absolute;
+	top: 50%;
+	border-radius: 2px;
+}
+
+.ont-laser-band {
+	left: var(--band-start);
+	width: calc(var(--band-end) - var(--band-start));
+	height: 6px;
+	background: var(--reference-color);
+	transform: translateY(-50%);
+}
+
+.ont-laser-tick {
+	width: 3px;
+	height: 14px;
+	background: #fff;
+	box-shadow: 0 0 0 1px #424242;
+	transform: translate(-50%, -50%);
+}
+
+.ont-laser-labels {
+	position: relative;
+	font-size: .9em;
+}
+
+.ont-laser-band-start,
+.ont-laser-band-end {
+	position: absolute;
+	transform: translateX(-50%);
+}
+
+.ont-laser-band-start {
+	left: var(--band-start);
+}
+
+.ont-laser-band-end {
+	left: var(--band-end);
+}
+
+@media (max-width: 767px) {
+	.ont-laser .ont-laser-body {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.ont-activation-stages {
+		grid-template-columns: 1fr;
+	}
+
+	.ont-activation-stage {
+		display: grid;
+		grid-template-columns: var(--stage-size) minmax(0, 1fr);
+		align-items: start;
+		gap: .9rem;
+		padding-block-end: 1rem;
+		text-align: start;
+	}
+
+	.ont-activation-stage:nth-child(6) {
+		padding-block-end: 1.5rem;
+	}
+
+	.ont-activation-stage:last-child {
+		padding-block-end: 0;
+	}
+
+	.ont-activation-stage:nth-child(-n+5)::before {
+		inset-block-start: calc(100% - var(--arrow-gap) - var(--arrow-length));
+		inset-inline-start: calc(var(--stage-size) / 2 - 5px);
+		border-block: 0;
+		border-block-start: var(--arrow-length) solid var(--link-color);
+		border-inline: 5px solid transparent;
+		transform: none;
+	}
+
+	.ont-activation-stage:nth-child(-n+5)::after {
+		inset-inline-start: calc((var(--stage-size) - 3px) / 2);
+		width: 0;
+		height: calc(100% - var(--stage-size) / 2 - var(--arrow-gap) - var(--arrow-length));
+		border-block-start: 0;
+		border-inline-start: 3px solid var(--link-color);
+		transform: none;
+	}
+
+	.ont-activation-name {
+		margin: .75rem 0 0;
+	}
+}

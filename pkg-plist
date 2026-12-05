@@ -1,0 +1,13 @@
+/etc/inc/priv/ont_monitor.priv.inc
+etc/rc.d/ont_monitor
+pkg/ont-monitor.inc
+pkg/ont-monitor.xml
+pkg/ont-monitor-telnet.inc
+pkg/ont-monitor-view.inc
+pkg/ont-monitor-worker.php
+%%DATADIR%%/info.xml
+www/ont-monitor/settings.php
+www/ont-monitor/status.php
+www/ont-monitor/status.css
+www/status_ont_monitor.php
+www/widgets/widgets/ont_monitor.widget.php

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!DOCTYPE packagegui SYSTEM "../schema/packages.dtd">
+<?xml-stylesheet type="text/xsl" href="../xsl/package.xsl"?>
+<packagegui>
+	<name>ont-monitor</name>
+	<version>%%PKGVERSION%%</version>
+	<include_file>/usr/local/pkg/ont-monitor.inc</include_file>
+	<configpath>installedpackages->ontmonitor->config</configpath>
+	<menu>
+		<name>ONT Monitor</name>
+		<section>Services</section>
+		<configfile>ont-monitor.xml</configfile>
+		<url>/ont-monitor/status.php</url>
+	</menu>
+	<custom_php_command_before_form>header('Location: /ont-monitor/settings.php'); exit;</custom_php_command_before_form>
+	<custom_php_install_command>ont_monitor_install();</custom_php_install_command>
+	<custom_php_deinstall_command>ont_monitor_deinstall();</custom_php_deinstall_command>
+	<custom_php_resync_config_command>ont_monitor_resync();</custom_php_resync_config_command>
+</packagegui>

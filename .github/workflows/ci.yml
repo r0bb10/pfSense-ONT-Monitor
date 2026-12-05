@@ -1,0 +1,61 @@
+name: Build and release
+
+on:
+  push:
+    tags: ['v*']
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Shell lint
+        run: shellcheck build.sh files/pkg-install.in files/pkg-deinstall.in files/usr/local/etc/rc.d/ont_monitor ont/check-abi.sh
+      - name: PHP lint
+        run: find files -type f \( -name '*.php' -o -name '*.inc' \) -print0 | xargs -0 -n1 php -l
+      - name: XML parse
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          import xml.etree.ElementTree as ET
+          for path in pathlib.Path('files').rglob('*.xml'):
+              ET.parse(path)
+              print(path)
+          PY
+      - name: Install Zig 0.15.2
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --fail --silent --show-error --location --retry 3 \
+            https://ziglang.org/download/0.15.2/zig-x86_64-linux-0.15.2.tar.xz \
+            --output zig.tar.xz
+          echo '02aa270f183da276e5b5920b1dac44a63f1a49e55050ebde3aecc9eb82f93239  zig.tar.xz' | sha256sum --check
+          tar -xf zig.tar.xz
+          echo "$RUNNER_TEMP/zig-x86_64-linux-0.15.2" >> "$GITHUB_PATH"
+      - name: Build and verify ONT binaries
+        run: |
+          make -C ont VERSION="$GITHUB_REF_NAME"
+          sh ont/check-abi.sh build/ont/metrics build/ont/hardware
+          tar -C build/ont -czf "ont-f6005-v3-$GITHUB_REF_NAME.tar.gz" metrics hardware
+      - name: Build package on FreeBSD 15
+        uses: vmactions/freebsd-vm@b84ab5559b5a1bb4b8ee2737d2506a16e1737636 # v1.4.8
+        with:
+          release: '15.0'
+          usesh: true
+          prepare: |
+            export ASSUME_ALWAYS_YES=yes
+            pkg bootstrap -f
+          run: |
+            set -eux
+            PORTVERSION="${GITHUB_REF_NAME#v}" ./build.sh package
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --title "$GITHUB_REF_NAME" --generate-notes \
+            "build/pkg/pfSense-pkg-ont-monitor-$version.pkg" \
+            "ont-f6005-v3-$GITHUB_REF_NAME.tar.gz"
